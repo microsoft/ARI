@@ -19,8 +19,11 @@
 
 #>
 
-foreach ($directory in @('modules\Private', '.\modules\Public\PublicFunctions')) {
-    Get-ChildItem -Path "$PSScriptRoot\$directory\*.ps1" -Recurse | ForEach-Object { . $_.FullName }
+# The code folder is 'Modules' in git but has shipped as 'modules' too: find it without relying on case,
+# so the loader also works on case-sensitive filesystems (Linux, containers).
+$ModulesRoot = Get-ChildItem -Path $PSScriptRoot -Directory | Where-Object { $_.Name -eq 'Modules' } | Select-Object -First 1
+foreach ($directory in @(@('Private'), @('Public', 'PublicFunctions'))) {
+    Get-ChildItem -Path (Join-Path $ModulesRoot.FullName @directory) -Filter *.ps1 -Recurse | ForEach-Object { . $_.FullName }
 }
 
 
