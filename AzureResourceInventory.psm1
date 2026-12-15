@@ -15,7 +15,7 @@
     (c) Claudio Merola. All rights reserved.
 
 .VERSION
-    3.6.2
+    3.6.17
 
 #>
 
