@@ -116,7 +116,7 @@ Else
         $Style = New-ExcelStyle -HorizontalAlignment Center -AutoSize -NumberFormat '0'
 
         $condtxt = @()
-        $condtxt += New-ConditionalText FALSE -Range K:K
+        $condtxt += New-ConditionalText FALSE -Range L:L
         $condtxt += New-ConditionalText FALSE -Range O:O
         $condtxt += New-ConditionalText Free -Range G:G
         $condtxt += New-ConditionalText Basic -Range G:G
