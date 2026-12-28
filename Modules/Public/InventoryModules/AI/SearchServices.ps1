@@ -117,8 +117,8 @@ Else
         $condtxt = @()
         #Retirement
         $condtxt += New-ConditionalText -Range E2:E100 -ConditionalType ContainsText
-        $condtxt += New-ConditionalText stopped -Range I:I
-        $condtxt += New-ConditionalText enabled -Range K:K
+        $condtxt += New-ConditionalText stopped -Range G:G
+        $condtxt += New-ConditionalText enabled -Range I:I
 
         $Exc = New-Object System.Collections.Generic.List[System.Object]
         $Exc.Add('Subscription')

@@ -127,7 +127,7 @@ Else {
 
         $condtxt = @()
         #Retirement
-        $condtxt += New-ConditionalText -Range E2:E100 -ConditionalType ContainsText
+        $condtxt += New-ConditionalText -Range F2:F100 -ConditionalType ContainsText
         $condtxt += New-ConditionalText failed -Range P:P
 
         $Exc = New-Object System.Collections.Generic.List[System.Object]

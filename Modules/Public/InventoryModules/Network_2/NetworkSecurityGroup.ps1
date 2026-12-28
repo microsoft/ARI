@@ -245,7 +245,7 @@ If ($Task -eq 'Processing') {
         $condtxt = @()
         $condtxt += New-ConditionalText TRUE -Range G:G
         #Flowlogs
-        $condtxt += New-ConditionalText FALSE -Range R:R
+        $condtxt += New-ConditionalText FALSE -Range S:S
         #Retirement
         $condtxt += New-ConditionalText -Range E2:E100 -ConditionalType ContainsText
 

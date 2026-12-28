@@ -54,8 +54,8 @@ If ($Task -eq 'Processing')
                             {
                                 $RetiredServiceID = $Unsupported | Where-Object {$_.Id -eq $Retire.ServiceID}
                                 $tmp = [pscustomobject]@{
-                                        'RetiredFeature'            = $RetiredFeature.RetiringFeature
-                                        'RetiredDate'               = $Retired.RetirementDate 
+                                        'RetiredFeature'            = $RetiredServiceID.RetiringFeature
+                                        'RetiredDate'               = $RetiredServiceID.RetirementDate 
                                     }
                                 $tmp
                             }

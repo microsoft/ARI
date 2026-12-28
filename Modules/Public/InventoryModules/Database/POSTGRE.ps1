@@ -116,7 +116,7 @@ Else {
 
         $condtxt = @()
         $condtxt += New-ConditionalText FALSE -Range L:L
-        $condtxt += New-ConditionalText Disabled -Range M:M
+        $condtxt += New-ConditionalText Disabled -Range N:N
         $condtxt += New-ConditionalText Enabled -Range Q:Q
         $condtxt += New-ConditionalText TLSEnforcementDisabled -Range T:T
         $condtxt += New-ConditionalText Disabled -Range Y:Y

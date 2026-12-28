@@ -122,7 +122,7 @@ Else {
         $condtxt += New-ConditionalText Local -Range I:I                                #Backup Storage Redundancy
         $condtxt += New-ConditionalText Disabled -Range K:K                             #Replicate Data Globally
         $condtxt += New-ConditionalText FALSE -Range L:L                                #VNET Filtering
-        $condtxt += New-ConditionalText Enabled -Range O:O                              #Public Access
+        $condtxt += New-ConditionalText Enabled -Range Q:Q                              #Public Access
         $condtxt += New-ConditionalText -Range E2:E100 -ConditionalType ContainsText    #Retiring Feature
 
         $Exc = New-Object System.Collections.Generic.List[System.Object]

@@ -221,7 +221,7 @@ Else {
         $condtxt += New-ConditionalText all -Range AA:AA                                  #Public Network Access  
         $condtxt += New-ConditionalText . -Range AG:AG -ConditionalType ContainsText    #Firewall Exceptions
         $condtxt += New-ConditionalText unavailable -Range AI:AI                        #Status Of Primary Location
-        $condtxt += New-ConditionalText unavailable -Range AJ:AJ                        #Status Of Secondary Location
+        $condtxt += New-ConditionalText unavailable -Range AK:AK                        #Status Of Secondary Location
         $condtxt += New-ConditionalText -Range J2:J100 -ConditionalType ContainsText    #Retiring Feature
 
         $Exc = New-Object System.Collections.Generic.List[System.Object]
