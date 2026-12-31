@@ -42,7 +42,7 @@ Azure Resource Inventory (ARI) offers a wide range of parameters to customize yo
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| **ReportName** | Custom report filename | `-ReportName "MyAzureInventory"` |
+| **ReportName** | Report name prefix. If either output already exists for that minute, both local filenames use the next available suffix (`_2`, `_3`, …). | `-ReportName "MyAzureInventory"` |
 | **ReportDir** | Custom directory for report | `-ReportDir "C:\Reports"` |
 | **Lite** | Use lightweight Excel generation (no charts) | `-Lite` |
 

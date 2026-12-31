@@ -307,12 +307,9 @@ Function Invoke-ARI {
             Write-Host $ExtractionTotalTime -ForegroundColor Cyan
         }
 
-    #### Creating Excel file variable:
-    $FileName = ($ReportName + "_Report_" + (get-date -Format "yyyy-MM-dd_HH_mm") + ".xlsx")
-    $File = Join-Path $DefaultPath $FileName
-    #$DFile = ($DefaultPath + $Global:ReportName + "_Diagram_" + (get-date -Format "yyyy-MM-dd_HH_mm") + ".vsdx")
-    $DDName = ($ReportName + "_Diagram_" + (get-date -Format "yyyy-MM-dd_HH_mm") + ".xml")
-    $DDFile = Join-Path $DefaultPath $DDName
+    $OutputPaths = Get-ARIOutputPaths -DefaultPath $DefaultPath -ReportName $ReportName
+    $File = $OutputPaths.Report
+    $DDFile = $OutputPaths.Diagram
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Excel file: ' + $File)
 
