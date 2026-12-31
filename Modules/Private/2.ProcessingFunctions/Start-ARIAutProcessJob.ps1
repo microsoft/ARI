@@ -18,7 +18,7 @@ Authors: Claudio Merola
 #>
 
 function Start-ARIAutProcessJob {
-    Param($Resources, $Retirements, $Subscriptions, $Heavy, $InTag, $Unsupported)
+    Param($Resources, $Retirements, $Subscriptions, $Heavy, $InTag, $Unsupported, $DefaultPath)
 
     $ParentPath = (get-item $PSScriptRoot).parent.parent
     $InventoryModulesPath = Join-Path $ParentPath 'Public' 'InventoryModules'

@@ -108,6 +108,8 @@ Invoke-ARI -DiagramFullEnvironment
 
 ### Automation Account Execution
 
+ARI caches completed inventory jobs in batches, including any remaining jobs in the final partial batch.
+
 ```powershell
 Invoke-ARI -Automation -StorageAccount "mystorageaccount" -StorageContainer "reports"
 ``` 
