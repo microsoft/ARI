@@ -23,7 +23,7 @@ Azure Resource Inventory (ARI) offers a wide range of parameters to customize yo
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| **ManagementGroup** | Inventory all subscriptions in management group | `-ManagementGroup "MyManagementGroup"` |
+| **ManagementGroup** | Match selected subscriptions to the group by ID. ARI stops if none match. | `-ManagementGroup "MyManagementGroup"` |
 | **TagKey** | Filter resources by tag key | `-TagKey "Environment"` |
 | **TagValue** | Filter resources by tag value | `-TagValue "Production"` |
 
@@ -42,7 +42,7 @@ Azure Resource Inventory (ARI) offers a wide range of parameters to customize yo
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| **ReportName** | Custom report filename | `-ReportName "MyAzureInventory"` |
+| **ReportName** | Report name prefix. If either output already exists for that minute, both local filenames use the next available suffix (`_2`, `_3`, …). | `-ReportName "MyAzureInventory"` |
 | **ReportDir** | Custom directory for report | `-ReportDir "C:\Reports"` |
 | **Lite** | Use lightweight Excel generation (no charts) | `-Lite` |
 
@@ -80,6 +80,10 @@ Invoke-ARI -SubscriptionID "00000000-0000-0000-0000-000000000000" -SecurityCente
 
 ### Production Environment Inventory
 
+Resource Graph inventory queries apply tag filters alongside the resource group filter. Supply one or more keys or values. When both are supplied, a single tag must match a key and a value, ignoring case. Use `-IncludeTags` to keep all tags on matching resources.
+
+Azure Virtual Desktop session hosts follow the tags of their parent host pool. A matching pool includes its session hosts even when they have no tags. Hosts from other pools are excluded. Other desktop resources must match on their own tags.
+
 ```powershell
 Invoke-ARI -TagKey "Environment" -TagValue "Production" -ReportDir "C:\Reports\Production"
 ```
@@ -103,6 +107,8 @@ Invoke-ARI -DiagramFullEnvironment
 ```
 
 ### Automation Account Execution
+
+ARI caches completed inventory jobs in batches, including any remaining jobs in the final partial batch.
 
 ```powershell
 Invoke-ARI -Automation -StorageAccount "mystorageaccount" -StorageContainer "reports"

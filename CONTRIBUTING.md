@@ -208,6 +208,8 @@ This modules will be loaded and the functions will be available for the script a
 | Script File                          | Description                                                                 |
 |--------------------------------------|-----------------------------------------------------------------------------|
 | `Build-ARIAdvisoryReport.ps1`        | Generates advisory reports based on processed data.                         |
+| `Build-ARIOtherResourcesReport.ps1`  | Generates the Other Resources worksheet.                                    |
+| `Get-ARIUnlistedResources.ps1`       | Finds collected Resource Graph records without a detailed row.              |
 | `Build-ARIPolicyReport.ps1`          | Generates policy compliance reports.                                        |
 | `Build-ARIQuotaReport.ps1`           | Generates quota usage reports.                                              |
 | `Build-ARISecCenterReport.ps1`       | Generates reports for Azure Security Center insights.                       |
@@ -245,6 +247,8 @@ The supported resource types by Azure Resource Inventory are defined by the "Res
 So anyone could contribute by creating new modules for new resource types.
 
 There is a Resource Type Module file for every single resource type supported by ARI, the structure of resource type module itself is explained in the "Module-template.tpl", located in Modules/Public/InventoryModules.
+
+Each inventory module calls `Export-Excel` once with a unique `-WorksheetName`, either a string literal or a variable assigned a single string literal. ARI uses that name to verify the worksheet was saved.
 
 Once you create the module file, it must be placed in the correct folder structure under Modules/Public/InventoryModules. The subfolder structure follows the official Azure documentation for Resource Providers: [azure-services-resource-providers](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-services-resource-providers)
 

@@ -67,22 +67,26 @@ Function Start-ARIGraphExtraction {
                 {
                     $RGQueryExtension = "| where resourceGroup in~ ('$([String]::Join("','",$ResourceGroup))')"
                 }
-            elseif(![string]::IsNullOrEmpty($TagKey) -or ![string]::IsNullOrEmpty($TagValue))
+            if ($TagKey -or $TagValue)
                 {
+                    $TagQueryExtension = "| where isnotempty(tags) | mv-expand matchedTag = tags | extend tagKey = tostring(bag_keys(matchedTag)[0]) | extend tagValue = tostring(matchedTag[tagKey])"
 
-                    $TagQueryExtension = "| where isnotempty(tags) | mvexpand tags | extend tagKey = tostring(bag_keys(tags)[0]) | extend tagValue = tostring(tags[tagKey]) "
-
-                    if (![string]::IsNullOrEmpty($TagKey)){ 
-                        $TagQueryExtension = $TagQueryExtension + "| where tagKey =~ '$TagKey'"
-                    }
-
-                    if (![string]::IsNullOrEmpty($TagValue)){ 
-                        $TagQueryExtension = $TagQueryExtension + " and tagValue =~ '$TagValue'"
-                    }
-
-                    #$TagQueryExtension = "| where isnotempty(tags) | mvexpand tags | extend tagKey = tostring(bag_keys(tags)[0]) | extend tagValue = tostring(tags[tagKey]) | where tagKey =~ '$TagKey' and tagValue =~ '$TagValue'"
+                    if ($TagKey)
+                        {
+                            $Keys = ($TagKey | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress }) -join ','
+                            $TagQueryExtension += " | where tagKey in~ ($Keys)"
+                        }
+                    if ($TagValue)
+                        {
+                            $Values = ($TagValue | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress }) -join ','
+                            $TagQueryExtension += " | where tagValue in~ ($Values)"
+                        }
+                    if (@($TagKey).Count -gt 1 -or !$TagKey)
+                        {
+                            $TagQueryExtension += ' | summarize arg_max(tagKey, *) by id'
+                        }
                 }
-            elseif (![string]::IsNullOrEmpty($ManagementGroup))
+            elseif (!$RGQueryExtension -and ![string]::IsNullOrEmpty($ManagementGroup))
                 {
                     $MGQueryExtension = "| join kind=inner (resourcecontainers | where type == 'microsoft.resources/subscriptions' | mv-expand managementGroupParent = properties.managementGroupAncestorsChain | where managementGroupParent.name =~ '$ManagementGroup' | project subscriptionId, managanagementGroup = managementGroupParent.name) on subscriptionId"
                     $MGContainerExtension = "| mv-expand managementGroupParent = properties.managementGroupAncestorsChain | where managementGroupParent.name =~ '$ManagementGroup'"
@@ -116,10 +120,50 @@ Function Start-ARIGraphExtraction {
             Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Invoking Inventory Loop for Backup Resources')
             $Resources.AddRange(@(Invoke-ARIInventoryLoop -GraphQuery $GraphQuery -FSubscri $Subscri -LoopName 'Backup Items'))
 
-            $GraphQuery = "desktopvirtualizationresources $RGQueryExtension $MGQueryExtension| project id,name,type,tenantId,kind,location,resourceGroup,subscriptionId,managedBy,sku,plan,properties,identity,zones,extendedLocation$($GraphQueryTags) | order by id asc"
+            # Session hosts have no tags of their own. Match their parent IDs against
+            # the host pools already selected by the resources query.
+            $AVDTags = $GraphQueryTags
+            if ($TagQueryExtension)
+                {
+                    $PoolIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                    foreach ($Resource in $Resources)
+                        {
+                            if ($Resource.type -eq 'microsoft.desktopvirtualization/hostpools') { $null = $PoolIds.Add($Resource.id) }
+                        }
+                    $AVDTags = ',tags'
+                }
+            $GraphQuery = "desktopvirtualizationresources $RGQueryExtension $MGQueryExtension | project id,name,type,tenantId,kind,location,resourceGroup,subscriptionId,managedBy,sku,plan,properties,identity,zones,extendedLocation$AVDTags | order by id asc"
 
             Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Invoking Inventory Loop for AVD Resources')
-            $Resources.AddRange(@(Invoke-ARIInventoryLoop -GraphQuery $GraphQuery -FSubscri $Subscri -LoopName 'Virtual Desktop'))
+            foreach ($Desktop in (Invoke-ARIInventoryLoop -GraphQuery $GraphQuery -FSubscri $Subscri -LoopName 'Virtual Desktop'))
+                {
+                    if ($TagQueryExtension)
+                        {
+                            if ($Desktop.type -eq 'microsoft.desktopvirtualization/hostpools/sessionhosts')
+                                {
+                                    $ParentId = ($Desktop.id -split '/sessionHosts/', 2)[0]
+                                    if (!$PoolIds.Contains($ParentId)) { continue }
+                                }
+                            else
+                                {
+                                    # Other desktop resources still need a matching tag of their own.
+                                    $Matched = $false
+                                    $Tags = if ($Desktop.tags -is [System.Collections.IDictionary]) { $Desktop.tags.GetEnumerator() }
+                                            else { $Desktop.tags.PSObject.Properties }
+                                    foreach ($Tag in $Tags)
+                                        {
+                                            if ((!$TagKey -or $Tag.Name -in $TagKey) -and (!$TagValue -or $Tag.Value -in $TagValue))
+                                                {
+                                                    $Matched = $true
+                                                    break
+                                                }
+                                        }
+                                    if (!$Matched) { continue }
+                                }
+                            if (!$IncludeTags.IsPresent) { $Desktop.PSObject.Properties.Remove('tags') }
+                        }
+                    $Resources.Add($Desktop)
+                }
 
             $GraphQuery = "resourcecontainers $RGQueryExtension $TagQueryExtension $MGContainerExtension | project id,name,type,tenantId,kind,location,resourceGroup,subscriptionId,managedBy,sku,plan,properties,identity,zones,extendedLocation$($GraphQueryTags) | order by id asc"
 

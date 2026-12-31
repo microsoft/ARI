@@ -35,7 +35,7 @@ function Start-ARIProcessOrchestration {
             {
                 Write-Output ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Processing Resources in Automation Mode')
 
-                Start-ARIAutProcessJob -Resources $Resources -Retirements $Retirements -Subscriptions $Subscriptions -Heavy $Heavy -InTag $InTag -Unsupported $Unsupported
+                Start-ARIAutProcessJob -Resources $Resources -Retirements $Retirements -Subscriptions $Subscriptions -DefaultPath $DefaultPath -Heavy $Heavy -InTag $InTag -Unsupported $Unsupported
             }
         else
             {
@@ -51,7 +51,10 @@ function Start-ARIProcessOrchestration {
         if ($Automation.IsPresent)
             {
                 Write-Output ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Waiting for Resource Jobs to Complete in Automation Mode')
-                Get-Job | Where-Object {$_.name -like 'ResourceJob_*'} | Wait-Job
+                # Full batches have already been cached and removed.
+                $RemainingJobs = @(Get-Job | Where-Object { $_.Name -like 'ResourceJob_*' })
+                $RemainingJobs | Wait-Job
+                $JobNames = $RemainingJobs.Name
             }
         else
             {

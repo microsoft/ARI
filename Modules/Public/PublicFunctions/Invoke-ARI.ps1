@@ -275,6 +275,7 @@ Function Invoke-ARI {
     $ExtractionRuntime.Stop()
 
     $Resources = $ExtractionData.Resources
+    $GraphResources = $ExtractionData.GraphResources
     # The Quota Usage sheet is opt-in, as documented for -QuotaUsage
     $Quotas = if ($QuotaUsage) { $ExtractionData.Quotas }
     $CostData = $ExtractionData.Costs
@@ -307,12 +308,9 @@ Function Invoke-ARI {
             Write-Host $ExtractionTotalTime -ForegroundColor Cyan
         }
 
-    #### Creating Excel file variable:
-    $FileName = ($ReportName + "_Report_" + (get-date -Format "yyyy-MM-dd_HH_mm") + ".xlsx")
-    $File = Join-Path $DefaultPath $FileName
-    #$DFile = ($DefaultPath + $Global:ReportName + "_Diagram_" + (get-date -Format "yyyy-MM-dd_HH_mm") + ".vsdx")
-    $DDName = ($ReportName + "_Diagram_" + (get-date -Format "yyyy-MM-dd_HH_mm") + ".xml")
-    $DDFile = Join-Path $DefaultPath $DDName
+    $OutputPaths = Get-ARIOutputPaths -DefaultPath $DefaultPath -ReportName $ReportName
+    $File = $OutputPaths.Report
+    $DDFile = $OutputPaths.Diagram
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Excel file: ' + $File)
 
@@ -346,7 +344,7 @@ Function Invoke-ARI {
 
     $ReportingRunTime = [System.Diagnostics.Stopwatch]::StartNew()
 
-        Start-ARIReporOrchestration -ReportCache $ReportCache -SecurityCenter $SecurityCenter -File $File -Quotas $Quotas -SkipPolicy $SkipPolicy -SkipAdvisory $SkipAdvisory -IncludeCosts $IncludeCosts -Automation $Automation -TableStyle $TableStyle
+        Start-ARIReporOrchestration -ReportCache $ReportCache -SecurityCenter $SecurityCenter -File $File -Quotas $Quotas -SkipPolicy $SkipPolicy -SkipAdvisory $SkipAdvisory -IncludeCosts $IncludeCosts -Automation $Automation -TableStyle $TableStyle -InTag $InTag -GraphResources $GraphResources -Subscriptions $Subscriptions
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Generating Overview sheet (Charts).')
 

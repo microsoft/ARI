@@ -22,7 +22,8 @@ function Start-ARIExtractionOrchestration {
 
     $GraphData = Start-ARIGraphExtraction -ManagementGroup $ManagementGroup -Subscriptions $Subscriptions -SubscriptionID $SubscriptionID -ResourceGroup $ResourceGroup -SecurityCenter $SecurityCenter -SkipAdvisory $SkipAdvisory -IncludeTags $IncludeTags -TagKey $TagKey -TagValue $TagValue -AzureEnvironment $AzureEnvironment
 
-    $Resources = $GraphData.Resources
+    $GraphResources = $GraphData.Resources
+    $Resources = $GraphResources
     $ResourceContainers = $GraphData.ResourceContainers
     $Advisories = $GraphData.Advisories
     $Security = $GraphData.Security
@@ -93,6 +94,7 @@ function Start-ARIExtractionOrchestration {
 
     $ReturnData = [PSCustomObject]@{
         Resources = $Resources
+        GraphResources = $GraphResources
         Quotas = $VMQuotas
         Costs = $Costs
         ResourceContainers = $ResourceContainers

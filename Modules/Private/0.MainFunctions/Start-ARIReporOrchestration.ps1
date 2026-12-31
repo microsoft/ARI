@@ -26,24 +26,30 @@ Function Start-ARIReporOrchestration {
     $SkipAdvisory,
     $Automation,
     $TableStyle,
-    $IncludeCosts)
+    $IncludeCosts,
+    $InTag,
+    $GraphResources,
+    $Subscriptions)
 
     Write-Progress -activity 'Azure Inventory' -Status "65% Complete." -PercentComplete 65 -CurrentOperation "Starting the Report Phase.."
 
     <############################################################## REPORT CREATION ###################################################################>
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Starting Resource Reporting Cache.')
-    Start-ARIExcelJob -ReportCache $ReportCache -TableStyle $TableStyle -File $File
+    $FailedModules = [System.Collections.Generic.List[string]]::new()
+    Start-ARIExcelJob -ReportCache $ReportCache -TableStyle $TableStyle -File $File -FailedModules $FailedModules
 
     <############################################################## REPORT EXTRA DETAILS ###################################################################>
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Starting Reporting Extra Details.')
-    Start-ARIExcelExtraData -File $File
+    if (Test-Path -LiteralPath $File) { Start-ARIExcelExtraData -File $File }
 
     <############################################################## EXTRA REPORTS ###################################################################>
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Starting Default Data Reporting.')
 
     Start-ARIExtraReports -File $File -Quotas $Quotas -SecurityCenter $SecurityCenter -SkipPolicy $SkipPolicy -SkipAdvisory $SkipAdvisory -IncludeCosts $IncludeCosts -TableStyle $TableStyle
+
+    Build-ARIOtherResourcesReport -ReportCache $ReportCache -TableStyle $TableStyle -File $File -InTag $InTag -Resources $GraphResources -Subscriptions $Subscriptions -FailedModules $FailedModules
 
 }
