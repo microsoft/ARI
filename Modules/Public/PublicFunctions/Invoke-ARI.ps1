@@ -275,6 +275,7 @@ Function Invoke-ARI {
     $ExtractionRuntime.Stop()
 
     $Resources = $ExtractionData.Resources
+    $GraphResources = $ExtractionData.GraphResources
     # The Quota Usage sheet is opt-in, as documented for -QuotaUsage
     $Quotas = if ($QuotaUsage) { $ExtractionData.Quotas }
     $CostData = $ExtractionData.Costs
@@ -343,7 +344,7 @@ Function Invoke-ARI {
 
     $ReportingRunTime = [System.Diagnostics.Stopwatch]::StartNew()
 
-        Start-ARIReporOrchestration -ReportCache $ReportCache -SecurityCenter $SecurityCenter -File $File -Quotas $Quotas -SkipPolicy $SkipPolicy -SkipAdvisory $SkipAdvisory -IncludeCosts $IncludeCosts -Automation $Automation -TableStyle $TableStyle
+        Start-ARIReporOrchestration -ReportCache $ReportCache -SecurityCenter $SecurityCenter -File $File -Quotas $Quotas -SkipPolicy $SkipPolicy -SkipAdvisory $SkipAdvisory -IncludeCosts $IncludeCosts -Automation $Automation -TableStyle $TableStyle -InTag $InTag -GraphResources $GraphResources -Subscriptions $Subscriptions
 
     Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Generating Overview sheet (Charts).')
 

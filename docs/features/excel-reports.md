@@ -34,6 +34,24 @@ Each Azure resource type has its own dedicated worksheet with relevant details. 
 - **Storage Accounts**: Type, tier, replication, access tier, etc.
 - **Virtual Networks**: Address space, subnets, peerings, etc.
 
+### Other Resources Sheet
+
+The **Other Resources** worksheet lists resources that ARI collected from Resource Graph but that have no row of their own in an inventory worksheet. It shows the subscription, resource group, name, resource type, kind, location, and resource ID. ARI creates it whenever there is something to list, without additional Azure queries. When the data exceeds the Excel row limit, the list continues on numbered worksheets.
+
+ARI decides this per resource, by resource ID, not per type. If a worksheet covers only some resources of a type, the others are listed here. An example is an Azure OpenAI account, which has the type `microsoft.cognitiveservices/accounts` but no worksheet for its kind.
+
+Limitations:
+
+- **Some information appears twice.** Some resources are only shown as columns in the row of another resource, for example VM extensions, backup protected items, AVD session hosts, virtual hubs and firewall policies. They have no row of their own, so they are listed here too. VM extensions can add many rows.
+- **The totals can be higher than in earlier versions.** Each worksheet is listed in the Overview table and counts toward **Total Resources**. Existing pivot tables still use their original data sources.
+- **The main `resources` query excludes five types:** `microsoft.compute/snapshots`, `microsoft.logic/workflows`, `microsoft.portal/dashboards`, `microsoft.resources/templatespecs`, and `microsoft.resources/templatespecs/versions`.
+- Resources that Resource Graph does not return, or that your identity cannot read, are not listed.
+- If a Resource Graph page still fails with a non-terminating error after retrying with a smaller page size, ARI can continue with the pages it already has. It doesn't check the result against the total count. Check the console for errors because omitted resources don't appear in any worksheet.
+- If an inventory module doesn't produce a cached row or doesn't save its expected worksheet, resources with no other detailed row appear here. ARI warns if a module's worksheet name already exists and leaves that sheet unchanged. ARI checks the worksheet is present in the workbook, not every row; it stops if it can't read the workbook's worksheet list.
+- Resources that a module leaves out on purpose are listed too, for example the `master` database of each SQL server.
+
+To keep a type out of the worksheet, add it to `$SkipTypes` in `Modules/Private/3.ReportingFunctions/Get-ARIUnlistedResources.ps1`.
+
 ### Tag-Based Information
 
 When you run ARI with the `-IncludeTags` parameter, resource tags are included in each resource sheet, allowing you to:

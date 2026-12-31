@@ -118,7 +118,7 @@ Resources might be missing if:
 - You don't have access to them
 - They're in subscriptions you didn't include
 - They were created recently and aren't yet visible in Resource Graph
-- The resource type isn't supported by ARI
+- ARI excludes the resource type from its query (see [Other Resources Sheet](../features/excel-reports.md#other-resources-sheet))
 
 ### Why does ARI run slowly in my environment?
 
