@@ -80,6 +80,10 @@ Invoke-ARI -SubscriptionID "00000000-0000-0000-0000-000000000000" -SecurityCente
 
 ### Production Environment Inventory
 
+Resource Graph inventory queries apply tag filters alongside the resource group filter. Supply one or more keys or values. When both are supplied, a single tag must match a key and a value, ignoring case. Use `-IncludeTags` to keep all tags on matching resources.
+
+Azure Virtual Desktop session hosts follow the tags of their parent host pool. A matching pool includes its session hosts even when they have no tags. Hosts from other pools are excluded. Other desktop resources must match on their own tags.
+
 ```powershell
 Invoke-ARI -TagKey "Environment" -TagValue "Production" -ReportDir "C:\Reports\Production"
 ```
