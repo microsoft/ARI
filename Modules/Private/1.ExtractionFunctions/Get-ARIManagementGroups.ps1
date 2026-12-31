@@ -30,13 +30,17 @@ function Get-ARIManagementGroups {
     }
     else {
         Write-Debug ((get-date -Format 'yyyy-MM-dd_HH_mm_ss')+' - '+'Subscriptions found for Management Group: ' + $LocalResults.Count)
+        $GroupSubscriptionIds = $LocalResults.subscriptionId
         $FinalSubscriptions = foreach ($Sub in $Subscriptions)
             {
-                if ($Sub.name -in $LocalResults.name)
+                if ($Sub.id -in $GroupSubscriptionIds)
                     {
                         $Sub
                     }
             }
+    }
+    if (!$FinalSubscriptions) {
+        throw "None of the selected subscriptions are in Management Group: $ManagementGroup."
     }
     return $FinalSubscriptions
 }

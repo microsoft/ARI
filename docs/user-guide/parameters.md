@@ -23,7 +23,7 @@ Azure Resource Inventory (ARI) offers a wide range of parameters to customize yo
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| **ManagementGroup** | Inventory all subscriptions in management group | `-ManagementGroup "MyManagementGroup"` |
+| **ManagementGroup** | Match selected subscriptions to the group by ID. ARI stops if none match. | `-ManagementGroup "MyManagementGroup"` |
 | **TagKey** | Filter resources by tag key | `-TagKey "Environment"` |
 | **TagValue** | Filter resources by tag value | `-TagValue "Production"` |
 
